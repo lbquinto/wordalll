@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta
+      name="viewport"
+      content="width=device-width, maximum-scale=1, minimum-scale=1, user-scalable=no"
+    >
+    <meta name="color-scheme" content="light dark">
+    <title>Game</title>
+    <link rel="modulepreload" href="game.js">
+    <link rel="stylesheet" href="game.css">
+    <style>
+    body {
+      margin: 0;
+      width: 100dvw;
+      height: 100dvh;
+      overflow: hidden;
+    }
+    /*
+     * Placeholder background for the instant before game.js sets a
+     * `data-theme` on <html> (synchronous, before any async work, so
+     * near-instant) -- scoped to :not([data-theme]) so it doesn't
+     * permanently out-cascade game.css's real `html, body { background:
+     * var(--bg) }` rule once a theme is set (same selector specificity,
+     * and this block would otherwise always win by coming later in the
+     * document). Matches the Reddit theme's default colors.
+     */
+    html:not([data-theme]) body {
+      background: #dae0e6;
+    }
+    @media (prefers-color-scheme: dark) {
+      html:not([data-theme]) body {
+        background: #1a1a1b;
+      }
+    }
+    </style>
+  </head>
+  <body>
+    <script src="game.js" type="module"></script>
+  </body>
+</html>

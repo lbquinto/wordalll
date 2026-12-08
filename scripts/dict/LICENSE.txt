@@ -1,0 +1,185 @@
+wordlist.txt is a union of two public-domain word lists:
+
+1. SCOWL (Spell Checking Oriented Word Lists), version 2020.12.07, by
+   Kevin Atkinson <kevina@gnu.org>. Source: http://wordlist.aspell.net/
+
+   Built by concatenating SCOWL's "english-words" and "american-words"
+   category files at size levels 10, 20, 35, 40, 50, 55, 60, 70, and 80,
+   restricted to entries with no apostrophe, abbreviation, or proper
+   name. Entries with an accented letter (e.g. "matinée") are folded to
+   their plain-ASCII spelling ("matinee") rather than dropped -- an
+   earlier build of this file discarded them outright, which is why
+   common loanwords like "matinee," "cafe," and "naive" were missing.
+   SCOWL's own compilation process already incorporates regular
+   inflections (plurals, verb forms, comparatives/superlatives) at these
+   levels, so this file does too.
+
+   SCOWL is itself an aggregation of several public-domain and
+   permissively licensed word lists; see the upstream package's README
+   and Copyright files for the full per-source attribution. The
+   collective work's license:
+
+     Copyright 2000-2018 by Kevin Atkinson
+
+     Permission to use, copy, modify, distribute and sell these word
+     lists, the associated scripts, the output created from the scripts,
+     and its documentation for any purpose is hereby granted without fee,
+     provided that the above copyright notice appears in all copies and
+     that both that copyright notice and this permission notice appear in
+     supporting documentation. Kevin Atkinson makes no representations
+     about the suitability of this array for any purpose. It is provided
+     "as is" without express or implied warranty.
+
+2. ENABLE (Enhanced North American Benchmark LExicon), compiled by Alan
+   Beale, maintained by M. Cooper. Mirrored at
+   https://norvig.com/ngrams/enable1.txt. Formally placed in the Public
+   Domain by its author ("free and freely distributable... for anyone
+   to use as they see fit"). SCOWL alone omits a surprising number of
+   short, everyday word-game words -- e.g. "aa" (a type of lava),
+   "ae" (Scots dialect for "one"), and "alit" (past tense of "alight").
+   Rather than pulling in ENABLE's full 173k-word list (which reaches far
+   further into obscure/dialectal territory than SCOWL-80 does), only its
+   2-, 3-, and 4-letter entries are merged in here, in full -- these short
+   words matter most for playability and are the ones SCOWL is most
+   likely to be missing. One 4-letter ENABLE entry, "spik" (an ethnic
+   slur with no non-slur meaning), was deliberately excluded rather than
+   merged in -- unlike ordinary vulgarity, which this project's policy
+   accepts as a playable, scoreable word (just never a featured one, see
+   blocklist.txt below), a slur targeting a specific group was judged a
+   different severity tier and left out of the dictionary entirely. One
+   other 4-letter entry, "shat" (vulgar past tense of a common obscenity),
+   is included in wordlist.txt but was added to blocklist.txt by hand,
+   since it isn't present in the LDNOOBW list blocklist.txt is normally
+   built from.
+
+----------------------------------------------------------------------
+
+categories.json tags each SCOWL-60 word (the cumulative union of SCOWL
+levels 10/20/35/40/50/55/60, same methodology as wordlist.txt's SCOWL
+portion) that WordNet identifies as a concrete noun with zero or more semantic
+categories (animal, fruit, tool, profession, etc.), for word-of-the-day.
+Non-nouns and abstract nouns are omitted; concrete nouns that didn't match
+any defined category are kept with an empty array, in case they're useful
+later. Built with WordNet 3.0 (Princeton University) via NLTK: a word is
+"concrete" if any noun sense descends from "physical entity" rather than
+"abstraction" in WordNet's hypernym hierarchy, and tagged with a category
+if any noun sense descends from that category's seed synset (e.g.
+"animal.n.01"). WordNet's own biographical entries (e.g. "bolivar.n.02":
+"Venezuelan statesman... (1783-1830)") are excluded from consideration, so
+they don't bleed into common words that happen to share a famous person's
+name (bolivar the currency, nelson the wrestling hold, napoleon the
+pastry).
+
+This started as an automated pass, then every one of the ~10,150 tagged
+words was reviewed for false positives (word sense rankings and category
+boundaries from a research tool don't always match a word game's
+intuitions -- e.g. "swagger" was wrongly tagged "profession" because
+WordNet lists "swagman," archaic Australian slang for an itinerant
+laborer, as one of its senses). ~2,059 incorrect (word, category) tags
+were removed as a result; words that lost their only tag this way are
+still present with an empty array, same as any other concrete noun that
+never matched a category. "pet" and "farm animal" were considered and
+dropped from the category list entirely: WordNet's hierarchy is strictly
+biological/taxonomic, with no hyponym structure under those functional
+concepts, so they couldn't be derived this way at all. This still isn't
+an infallible, line-by-line hand-check of all 26,751 entries, so expect
+occasional noise or gaps alongside the bulk of correct, useful tags.
+
+A later pass (scripts/dict/audit-categories.py) tightened the already-reviewed
+tags further: a tag justified only by a WordNet sense carrying a non-literal
+usage domain (slang, colloquialism, disparagement, ethnic slur, obscenity,
+street name, euphemism, or archaism -- e.g. "peepers" was tagged "body part"
+only via the informal/slang sense "an informal term referring to the eye",
+not its real sense, the frog) is dropped; this only ever removes tags, never
+restores ones the earlier manual review already removed. One correction was
+made on top of that pass by hand: WordNet's own "eye.n.01" ("the organ of
+sight") carries a colloquialism usage domain despite being the single most
+standard, literal word for that body part -- an apparent annotation
+inconsistency in WordNet itself, not a real register issue -- so "eye"/
+"eyes" keep their "body part" tag.
+
+When wordlist.txt's 4-letter ENABLE supplement was added, the same concrete-
+noun/category/biographical/slang pipeline (scripts/dict/tag-new-words.py,
+sharing its seeds and filters with build-categories.py/audit-categories.py)
+was run over just those new words and merged in as new entries, leaving
+every existing entry untouched -- 48 of the 119 new words turned out to be
+taggable concrete nouns.
+
+WordNet 3.0 Copyright 2006 by Princeton University. All rights reserved.
+Princeton's license permits use, copying, modification, and distribution
+without fee, provided this notice is preserved:
+
+  Permission to use, copy, modify and distribute this software and
+  database and its documentation for any purpose and without fee or
+  royalty is hereby granted, provided that you agree to comply with
+  the following copyright notice and statements, including the disclaimer,
+  and that the same appear on ALL copies of the software, database and
+  documentation, including modifications that you make for internal
+  use or for distribution.
+
+  WordNet 3.0 Copyright 2006 by Princeton University. All rights reserved.
+
+  THIS SOFTWARE AND DATABASE IS PROVIDED "AS IS" AND PRINCETON
+  UNIVERSITY MAKES NO REPRESENTATIONS OR WARRANTIES, EXPRESS OR
+  IMPLIED. BY WAY OF EXAMPLE, BUT NOT LIMITATION, PRINCETON
+  UNIVERSITY MAKES NO REPRESENTATIONS OR WARRANTIES OF MERCHANT-
+  ABILITY OR FITNESS FOR ANY PARTICULAR PURPOSE OR THAT THE USE
+  OF THE LICENSED SOFTWARE, DATABASE OR DOCUMENTATION WILL NOT
+  INFRINGE ANY THIRD PARTY PATENTS, COPYRIGHTS, TRADEMARKS OR
+  OTHER RIGHTS.
+
+  The name of Princeton University or Princeton may not be used in
+  advertising or publicity pertaining to distribution of the software
+  and/or database. Title to copyright in this software, database and
+  any associated documentation shall at all times remain with
+  Princeton University and LICENSEE agrees to preserve same.
+
+----------------------------------------------------------------------
+
+common-words.txt is the cumulative union of SCOWL levels 10/20/35/40/50/55/60
+(see "SCOWL-60" above) -- every part of speech, not just nouns, and no
+ENABLE supplement, since the point here is being MORE restrictive than
+wordlist.txt, not broader. It's used only to tell a common "longest word"
+from an obscure one (e.g. for the board BDEILO, the true-longest word is
+BEBLOODED -- real, but not a word most players have ever seen -- while the
+longest *common* word gives a more satisfying answer). It's covered by the
+same SCOWL license and attribution already given above; no separate license
+applies.
+
+----------------------------------------------------------------------
+
+blocklist.txt is a filtered subset of LDNOOBW's English-language "List of
+Dirty, Naughty, Obscene, and Otherwise Bad Words"
+(https://github.com/LDNOOBW/List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words,
+file "en", commit 5faf2ba42d7b1c0977169ec3611df25a3c08eb13), licensed under
+Creative Commons Attribution 4.0 International (CC BY 4.0):
+https://creativecommons.org/licenses/by/4.0/. Copyright (c) 2012-2020
+Shutterstock, Inc.
+
+Used only to exclude candidates from being selected as the word-of-the-day
+or a featured longest word -- it does not affect normal gameplay, where any
+word in wordlist.txt is accepted and scored as usual. Built by keeping only
+the source list's single-word entries (dropping multi-word phrases like
+"deep throat", which can't be a single playable word anyway) and
+intersecting with wordlist.txt (161 of 403 source entries survive both
+filters). This is a filtered, unmodified-in-content excerpt of the original
+list; per CC BY 4.0 Section 3(a), this notice both attributes the source
+and discloses that it has been filtered down from the original.
+
+----------------------------------------------------------------------
+
+supplement.txt is a small, hand-curated list of individual words added
+one at a time, each because a specific real word turned out to be genuinely
+absent from every other source this project draws on (SCOWL, ENABLE, web2,
+and WordNet) -- e.g. "innie" (informal for an inward-facing navel), which
+isn't in any of them. No single combination of public-domain/permissively-
+licensed word lists is ever truly comprehensive, especially for informal
+and slang vocabulary; the lists with the broadest *contemporary* slang
+coverage (official Scrabble dictionaries like NWL/CSW) are copyrighted,
+unlike every other source here, so they aren't an option to mine from.
+This file is the sustainable alternative: a short, auditable, growing list
+of specific words, added as they're found, rather than chasing one more
+"complete" source that still wouldn't be complete. Original content
+(single common English words, no creative expression), so no separate
+license applies; words merged into wordlist.txt the same way as any other
+source here.

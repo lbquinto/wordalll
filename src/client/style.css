@@ -1,0 +1,433 @@
+/*
+ * Four named themes: reddit-light, reddit-dark, light, dark. `game.ts`
+ * applies one via `document.documentElement.dataset.theme`, cycling on
+ * tap and persisting the choice (see the theme toggle button); the plain
+ * `:root`/`@media` blocks below are only the pre-JS default (reddit,
+ * following the OS preference) so there's no flash of the wrong theme
+ * before that script runs. Adding a further named theme later (e.g. a
+ * holiday default) is just another `:root[data-theme="..."]` block plus
+ * an entry in game.ts's theme list -- everything downstream already reads
+ * colors only through these custom properties.
+ *
+ * Only --tile/--accent in the reddit themes (#FF4500, "Reddit Orange") is
+ * a well-corroborated, independently-verified Reddit brand color --
+ * Reddit's own brand page blocks automated fetches, so the rest of that
+ * palette (backgrounds, grays, the alert red) is a reasonable construction
+ * in that same visual style, not individually re-verified hex-for-hex.
+ */
+:root {
+  color-scheme: light dark;
+  --bg: #dae0e6;
+  --ink: #1a1a1b;
+  --muted: #878a8c;
+  --surface: #fff;
+  --border: #ccc;
+  --border-soft: #edeff1;
+  --chip: #f6f7f8;
+  --tile: #ff4500;
+  --tile-ink: #fff;
+  --good: #46d160;
+  --bad: #ea0027;
+  --accent: #ff4500;
+  --on-accent: #fff;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1a1a1b;
+    --ink: #d7dadc;
+    --muted: #818384;
+    --surface: #272729;
+    --border: #343536;
+    --border-soft: #343536;
+    --chip: #272729;
+    --good: #46d160;
+    --bad: #ff585b;
+    --accent: #ff4500;
+    --on-accent: #fff;
+  }
+}
+
+:root[data-theme='reddit-light'] {
+  color-scheme: light;
+  --bg: #dae0e6;
+  --ink: #1a1a1b;
+  --muted: #878a8c;
+  --surface: #fff;
+  --border: #ccc;
+  --border-soft: #edeff1;
+  --chip: #f6f7f8;
+  --tile: #ff4500;
+  --tile-ink: #fff;
+  --good: #46d160;
+  --bad: #ea0027;
+  --accent: #ff4500;
+  --on-accent: #fff;
+}
+:root[data-theme='reddit-dark'] {
+  color-scheme: dark;
+  --bg: #1a1a1b;
+  --ink: #d7dadc;
+  --muted: #818384;
+  --surface: #272729;
+  --border: #343536;
+  --border-soft: #343536;
+  --chip: #272729;
+  --good: #46d160;
+  --bad: #ff585b;
+  --accent: #ff4500;
+  --on-accent: #fff;
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #fffaf3;
+  --ink: #1d1b19;
+  --muted: #6b6560;
+  --surface: #fff;
+  --border: #d9d2c7;
+  --border-soft: #e4ddd2;
+  --chip: #ece5da;
+  --tile: #ffd166;
+  --tile-ink: #2b2100;
+  --good: #2a9d8f;
+  --bad: #d1495b;
+  --accent: #1d1b19;
+  --on-accent: #fff;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #1b1816;
+  --ink: #f2ece2;
+  --muted: #a79e92;
+  --surface: #2a2521;
+  --border: #443d36;
+  --border-soft: #3a332d;
+  --chip: #332c26;
+  --tile: #ffd166;
+  --tile-ink: #2b2100;
+  --good: #4fc9ba;
+  --bad: #ff7a8a;
+  --accent: #f2ece2;
+  --on-accent: #1b1816;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: var(--bg);
+}
+
+#app {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: 100dvh;
+}
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.score {
+  font-size: 28px;
+  font-weight: 800;
+}
+.label,
+.count {
+  color: var(--muted);
+  white-space: nowrap;
+}
+.bar-btn {
+  margin-left: auto;
+  flex-shrink: 0;
+}
+.timer {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  color: var(--ink);
+}
+.timer.zen {
+  color: var(--muted);
+  font-weight: 600;
+}
+.theme-select {
+  flex-shrink: 0;
+  border: 0;
+  border-radius: 999px;
+  background: var(--chip);
+  color: var(--ink);
+  padding: 6px 10px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.hint {
+  margin: 0;
+  text-align: center;
+  color: var(--muted);
+  font-size: 16px;
+}
+.hint.revealed {
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 18px;
+}
+.zen-heading {
+  display: block;
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 18px;
+}
+
+.letters-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.letters {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.shuffle {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--chip);
+  color: var(--ink);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.shuffle:active {
+  transform: scale(0.94);
+}
+.tile {
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--tile);
+  color: var(--tile-ink);
+  font-size: 24px;
+  font-weight: 800;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.tile:active {
+  transform: scale(0.94);
+}
+
+.entry {
+  display: flex;
+  gap: 8px;
+}
+#word {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 12px;
+  font-size: 22px; /* >= 16px prevents iOS zoom-on-focus */
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+}
+#word:focus {
+  outline: none;
+  border-color: var(--ink);
+}
+.entry button {
+  border: 0;
+  border-radius: 10px;
+  padding: 0 14px;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+#submit {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+#backspace {
+  background: var(--chip);
+  color: var(--ink);
+}
+
+.feedback {
+  min-height: 1.4em;
+  margin: 0;
+  text-align: center;
+  font-weight: 700;
+}
+.feedback.good {
+  color: var(--good);
+}
+.feedback.bad {
+  color: var(--bad);
+}
+/* Matches the found-list chip color for the same reveal (.found li.word-of-day).
+   Longest-word feedback stays plain "good" green -- --accent coincides with
+   --tile in both reddit themes, so it wouldn't read as a distinct color there. */
+.feedback.word-of-day {
+  color: var(--tile);
+}
+.shake {
+  animation: shake 0.3s;
+}
+@keyframes shake {
+  25% {
+    transform: translateX(-6px);
+  }
+  75% {
+    transform: translateX(6px);
+  }
+}
+
+.found {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-content: flex-start;
+}
+.found li {
+  background: var(--surface);
+  border: 1px solid var(--border-soft);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-weight: 600;
+}
+.found li span {
+  color: var(--muted);
+  font-size: 12px;
+  margin-left: 4px;
+}
+.found li.longest {
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: transparent;
+}
+.found li.longest span {
+  color: inherit;
+  opacity: 0.7;
+}
+/* Takes precedence over .longest on the rare word that's both. */
+.found li.word-of-day {
+  background: var(--tile);
+  color: var(--tile-ink);
+  border-color: transparent;
+}
+.found li.word-of-day span {
+  color: inherit;
+  opacity: 0.7;
+}
+
+.chip-btn {
+  border: 0;
+  border-radius: 999px;
+  background: var(--chip);
+  color: var(--ink);
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.history {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 13px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.history li {
+  padding: 4px 0;
+  border-top: 1px solid var(--border-soft);
+}
+.history li:first-child {
+  border-top: 0;
+}
+
+.leaderboard {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 14px;
+}
+.leaderboard li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 4px;
+  border-top: 1px solid var(--border-soft);
+}
+.leaderboard li:first-child {
+  border-top: 0;
+}
+.leaderboard li.you {
+  background: var(--chip);
+  border-radius: 8px;
+  font-weight: 700;
+}
+.lb-rank {
+  color: var(--muted);
+  min-width: 1.8em;
+}
+.lb-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lb-badge {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  font-size: 11px;
+}
+.lb-badge.wotd {
+  background: var(--tile);
+  color: var(--tile-ink);
+}
+.lb-badge.longest {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.lb-score {
+  flex-shrink: 0;
+  min-width: 2.4em;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}

@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <title>Wordalll</title>
+    <link rel="modulepreload" href="splash.js">
+    <link rel="stylesheet" href="splash.css">
+    <style>
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background: var(--bg);
+      color: var(--ink);
+    }
+    main {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 28px;
+      min-height: 100dvh;
+      max-width: 420px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 32px 24px;
+      box-sizing: border-box;
+    }
+    .logo {
+      position: relative;
+      width: 320px;
+      max-width: 100%;
+      height: 64px;
+    }
+    .logo-tile {
+      position: absolute;
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      background: var(--tile);
+      color: var(--tile-ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 800;
+    }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+    }
+    .tagline {
+      margin: 0;
+      text-align: center;
+      font-size: 16px;
+      line-height: 1.5;
+      max-width: 280px;
+    }
+    .board-chip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .play-btn {
+      border: 0;
+      border-radius: 14px;
+      background: var(--accent);
+      color: var(--on-accent);
+      font-size: 20px;
+      font-weight: 800;
+      padding: 16px 64px;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .play-btn:active {
+      transform: scale(0.97);
+    }
+    summary.howto {
+      list-style: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    summary.howto::-webkit-details-marker {
+      display: none;
+    }
+    summary.howto::marker {
+      content: '';
+    }
+    summary.howto .chevron {
+      display: inline-block;
+      width: 10px;
+      text-align: center;
+    }
+    summary.howto .chevron::before {
+      content: '+';
+    }
+    details[open] > summary.howto .chevron::before {
+      content: '\2212';
+    }
+    .theme-select {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+    }
+    .howto-list {
+      margin: 10px auto 0;
+      padding: 0 0 0 18px;
+      text-align: left;
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--ink);
+      max-width: 280px;
+    }
+    .leaderboard-details {
+      width: 100%;
+      max-width: 320px;
+    }
+    .leaderboard-details .leaderboard {
+      margin-top: 10px;
+    }
+    </style>
+  </head>
+  <body>
+    <select id="theme-select" class="theme-select" aria-label="Theme"></select>
+    <main>
+      <div class="logo" aria-hidden="true">
+        <div
+          class="logo-tile"
+          style="left: 4.2px; top: 22px; transform: rotate(-18deg);"
+        >
+          W
+        </div>
+        <div
+          class="logo-tile"
+          style="left: 42.8px; top: 11.4px; transform: rotate(-12.9deg);"
+        >
+          O
+        </div>
+        <div
+          class="logo-tile"
+          style="left: 82.1px; top: 4.2px; transform: rotate(-7.7deg);"
+        >
+          R
+        </div>
+        <div
+          class="logo-tile"
+          style="left: 122px; top: 0.6px; transform: rotate(-2.6deg);"
+        >
+          D
+        </div>
+        <div
+          class="logo-tile"
+          style="left: 162px; top: 0.6px; transform: rotate(2.6deg);"
+        >
+          A
+        </div>
+        <div
+          class="logo-tile"
+          style="left: 201.9px; top: 4.2px; transform: rotate(7.7deg);"
+        >
+          L
+        </div>
+        <div
+          class="logo-tile"
+          style="left: 241.2px; top: 11.4px; transform: rotate(12.9deg);"
+        >
+          L
+        </div>
+        <div
+          class="logo-tile"
+          style="left: 279.8px; top: 22px; transform: rotate(18deg);"
+        >
+          L
+        </div>
+      </div>
+      <h1 class="sr-only">Wordalll</h1>
+
+      <p class="tagline">
+        Race against the clock to build as many words as you can in 1 minute —
+        then max out your board in Zen mode.
+      </p>
+
+      <div id="board-chip" class="board-chip">Today's board</div>
+
+      <button id="start-btn" type="button" class="play-btn">Play</button>
+
+      <details id="leaderboard-details" class="leaderboard-details">
+        <summary class="howto">
+          <span>Today's leaderboard</span>
+          <span class="chevron" aria-hidden="true"></span>
+        </summary>
+        <ul id="leaderboard" class="leaderboard"></ul>
+      </details>
+
+      <details>
+        <summary class="howto">
+          <span>How to play</span>
+          <span class="chevron" aria-hidden="true"></span>
+        </summary>
+        <ul class="howto-list">
+          <li>Words must be 2+ letters, made only from today's tiles.</li>
+          <li>Letters can repeat as many times as you like.</li>
+          <li>Each letter is worth 1 point — longer words score more.</li>
+          <li>
+            Find the longest word or the hidden Word of the Day for a special
+            highlight.
+          </li>
+          <li>
+            You've got 1 minute — whatever you find in that window is your score
+            for the day.
+          </li>
+          <li>
+            After time's up, keep playing in untimed Zen mode. It doesn't affect
+            your score.
+          </li>
+        </ul>
+      </details>
+    </main>
+    <script src="splash.js" type="module"></script>
+  </body>
+</html>

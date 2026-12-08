@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, interactive-widget=resizes-content"
+    >
+    <title>Word game</title>
+  </head>
+  <body>
+    <main id="app">
+      <header class="bar">
+        <span id="score">0</span><span class="label">points</span>
+        <span id="count">0 words</span>
+      </header>
+
+      <div id="letters" class="letters" aria-label="Today's letters"></div>
+
+      <form id="entry" class="entry" autocomplete="off">
+        <input
+          id="word"
+          type="text"
+          maxlength="30"
+          autocomplete="off"
+          autocorrect="off"
+          autocapitalize="off"
+          spellcheck="false"
+          enterkeyhint="go"
+          aria-label="Type a word"
+        >
+        <button type="button" id="backspace" aria-label="Delete letter">
+          ⌫
+        </button>
+        <button type="submit" id="submit">Enter</button>
+      </form>
+
+      <p id="feedback" class="feedback" role="status" aria-live="polite"></p>
+      <ul id="found" class="found" aria-label="Words found"></ul>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

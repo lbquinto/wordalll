@@ -1,0 +1,6 @@
+// TypeScript config for dev-time scripts (not shipped with the app).
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {"types": ["node"]},
+  "references": [{"path": "../src/shared/"}]
+}

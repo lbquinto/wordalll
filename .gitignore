@@ -1,0 +1,7 @@
+/node_modules/
+/dist/
+/public/*.js*
+/public/*.css*
+/.env
+.DS_Store
+/wordalll.zip
