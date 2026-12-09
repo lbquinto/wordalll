@@ -31,7 +31,14 @@
         "noMisusedPromises": "error",
         "recommended": true
       },
-      "style": {"noInferrableTypes": "off"},
+      "style": {
+        "noInferrableTypes": "off",
+        // Flags `.history li` / `.leaderboard li` style pairs as
+        // out-of-order just because they share a bare `li` key selector --
+        // it doesn't account for the distinct ancestor classes actually
+        // scoping each to its own, non-overlapping list.
+        "noDescendingSpecificity": "off"
+      },
       "suspicious": {"noImplicitAnyLet": "off"}
     }
   },
