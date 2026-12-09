@@ -1,7 +1,9 @@
 {
-  "$schema": "https://biomejs.dev/schemas/2.6.4/schema.json",
+  "$schema": "https://biomejs.dev/schemas/2.6.6/schema.json",
   "css": {"formatter": {"enabled": true, "quoteStyle": "single"}},
-  "files": {"includes": ["**", "!dist/", "!public/*.js*"]},
+  "files": {
+    "includes": ["**", "!dist/", "!public/*.js*", "!src/server/dict"]
+  },
   "formatter": {
     "bracketSpacing": false,
     "enabled": true,
@@ -29,7 +31,14 @@
         "noMisusedPromises": "error",
         "recommended": true
       },
-      "style": {"noInferrableTypes": "off"},
+      "style": {
+        "noInferrableTypes": "off",
+        // Flags `.history li` / `.leaderboard li` style pairs as
+        // out-of-order just because they share a bare `li` key selector --
+        // it doesn't account for the distinct ancestor classes actually
+        // scoping each to its own, non-overlapping list.
+        "noDescendingSpecificity": "off"
+      },
       "suspicious": {"noImplicitAnyLet": "off"}
     }
   },
